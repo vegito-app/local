@@ -197,7 +197,7 @@ ifeq ($(VEGITO_DOCKER_BUILDX_ARM_ENABLE_BUILDER),true)
 	  docker context use default && \
 	  docker buildx create \
 	    --name $(VEGITO_DOCKER_BUILDX_NAME) \
-		--buildkitd-config buildkitd-arm64.toml \
+		--buildkitd-config $(VEGITO_DOCKER_BUILDKITD_ARM64_CONFIG) \
 	    --driver docker-container \
 	    --use \
 	    --platform linux/amd64 \
@@ -217,7 +217,7 @@ else
 	    --name $(VEGITO_DOCKER_BUILDX_NAME) \
 	    --driver docker-container \
 		--driver-opt memory=8g \
-		--buildkitd-config buildkitd-arm64.toml \
+		--buildkitd-config $(VEGITO_DOCKER_BUILDKITD_ARM64_CONFIG) \
 	    --use \
 	    --platform linux/arm64 \
 	    --platform linux/amd64 \
