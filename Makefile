@@ -200,11 +200,7 @@ test-local: example-application-tests-robot-all
 	@echo "End-to-end tests completed successfully."
 .PHONY: test-local
 
-docker-tags-md-ci: 
-	@$(MAKE) \
-	  VEGITO_DOCKER_BUILDX_BUILD_GROUPS=$(LOCAL_RELEASE_IMAGES_GROUPS)-release \
-	  vegito-docker-build-tags-list-ci-md \
-    2>/dev/null
+docker-tags-md-ci: local-release-docker-build-tags-list-ci-md
 .PHONY: docker-tags-md-ci
 
 docker-login: vegito-docker-login
