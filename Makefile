@@ -41,9 +41,9 @@ LOCAL_DOCKER_BUILDX_BAKE ?= \
 
 LOCAL_DOCKER_COMPOSE ?= docker compose \
   -f $(LOCAL_DIR)/docker-compose.yml \
-  -f $(LOCAL_ANDROID_DIR)/android/docker-compose.yml \
+  -f $(LOCAL_ANDROID_DIR)/docker-compose.yml \
   -f $(VEGITO_EXAMPLE_APPLICATION_DIR)/docker-compose.yml \
-  -f $(LOCAL_TRIVY_DIR)/trivy/docker-compose.yml \
+  -f $(LOCAL_TRIVY_DIR)/docker-compose.yml \
   -f $(LOCAL_DIR)/.docker-compose-services-override.yml \
   -f $(LOCAL_DIR)/.docker-compose-networks-override.yml \
   -f $(LOCAL_DIR)/.docker-compose-hardware-override.yml
