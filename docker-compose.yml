@@ -21,12 +21,12 @@ services:
     volumes:
       - ${PWD}:${PWD}:cached
       - /var/run/docker.sock:/var/run/docker.sock
-      - /dev:/dev
-      - /lib/modules:/lib/modules:ro
-    privileged: true
-    cap_add:
-      - SYS_ADMIN
-      - NET_ADMIN
+    #   - /dev:/dev
+    #   - /lib/modules:/lib/modules:ro
+    # privileged: true
+    # cap_add:
+    #   - SYS_ADMIN
+    #   - NET_ADMIN
     healthcheck:
       test: [ "CMD", "docker", "info" ]
       interval: 30s
@@ -69,9 +69,9 @@ services:
       - /dev:/dev
       - /lib/modules:/lib/modules
       - ${LOCAL_WORKSPACE:-${PWD}}:${PWD}:cached
-    cap_add:
-      - NET_ADMIN
-      - SYS_ADMIN
+    # cap_add:
+    #   - NET_ADMIN
+    #   - SYS_ADMIN
     working_dir: ${PWD}
 
   vault-dev:
@@ -116,11 +116,11 @@ services:
   nestor:
     restart: unless-stopped
     tty: true
-    privileged: true
+    # privileged: true
     image: ${LOCAL_DOCKER_PUBLIC_IMAGES_BASE_NAME}:nestor-latest
-    cap_add:
-      - NET_ADMIN
-      - SYS_ADMIN
+    # cap_add:
+    #   - NET_ADMIN
+    #   - SYS_ADMIN
     environment:
       LOCAL_WORKSPACE: ${PWD}
       DOCKER_HOST: "unix:///run/user/1000/docker.sock"
