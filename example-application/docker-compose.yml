@@ -43,8 +43,7 @@ services:
     volumes:
       - ${LOCAL_WORKSPACE:-${PWD}}:${PWD}:cached
     working_dir: ${PWD}/mobile
-    group_add:
-      - render
+
     networks:
       dev:
         aliases:

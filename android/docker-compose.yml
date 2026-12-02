@@ -1,9 +1,7 @@
-version: "3.7"
 services:
   android-studio:
     tty: true
     cap_add:
-      - SYS_ADMIN
       - SYS_NICE
     image: ${LOCAL_ANDROID_STUDIO_IMAGE:-${LOCAL_DOCKER_PUBLIC_IMAGES_BASE_NAME:-vegitoapp/vegito-android}:android-studio-latest}
     env_file:
@@ -30,13 +28,7 @@ services:
       LOCAL_ANDROID_CONTAINER_NAME: ${LOCAL_ANDROID_CONTAINER_NAME:-android-studio}
       LOCAL_ANDROID_CONTAINER_EXEC: ""
 
-    privileged: true
     volumes:
       - ${LOCAL_WORKSPACE:-${PWD}}:${PWD}:cached
-    group_add:
-      - render
-      - ${KVM_GID}
-    devices:
-      - /dev/kvm
-      - /dev/dri
+
     working_dir: ${LOCAL_ANDROID_STUDIO_DIR:-${PWD}/android/studio}
