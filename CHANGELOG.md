@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.42.6](https://github.com/vegito-app/local/compare/v1.42.5...v1.42.6) (2026-12-02)
+
+
+### Bug Fixes
+
+* **build-images:** supprimer le mode de registre Docker et utiliser la variable d'environnement pour les registres Docker ([4737b59](https://github.com/vegito-app/local/commit/4737b596d6399eaa25e08ef38f13a7f1fbf63fa0))
+* **container-scripts:** corriger la définition de LOCAL_ANDROID_STUDIO_DIR et ajuster les ports dans container-up.sh ([e0093e1](https://github.com/vegito-app/local/commit/e0093e1f8fcf4c8c5add6fbcf42ee466fbbb40b3))
+* **docker-compose:** commenter les options de privilège et de cap_add pour une meilleure sécurité ([4a45100](https://github.com/vegito-app/local/commit/4a45100cf97f604992c15a314e6e3ada05d6bd24))
+* **docker-compose:** mettre à jour les chemins des fichiers docker-compose et supprimer le service android-studio ([78a8870](https://github.com/vegito-app/local/commit/78a887006e7f630f334b201198ca2cd66efcb680))
+* **docker-compose:** supprimer les privilèges et les groupes inutiles pour android-studio et example-application ([a7b55e9](https://github.com/vegito-app/local/commit/a7b55e956345111de4fad3db384fd061e6996a44))
+* **docker.mk:** mettre à jour la version des images Docker publiques à v0.0.32 ([c6a6d7b](https://github.com/vegito-app/local/commit/c6a6d7b3df9caa34c637eca06ea2652de65ac7ed))
+* **Makefile:** corriger le chemin du fichier docker-compose pour le service Android ([7b558a9](https://github.com/vegito-app/local/commit/7b558a9ecfb9caa43dd2b649724f267df58270e2))
+* **workflows:** supprimer les références au dépôt Docker dans les fichiers de workflow ([ab3d732](https://github.com/vegito-app/local/commit/ab3d732176ec102bc37b361632f5ce1d9670580e))
+
 ### [1.42.5](https://github.com/vegito-app/local/compare/v1.42.4...v1.42.5) (2026-12-01)
 
 
