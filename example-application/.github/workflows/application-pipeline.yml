@@ -46,11 +46,6 @@ on:
           staging: vegito-app-staging-github-actions-ci-artifacts-private
           prod: vegito-app-prod-github-actions-ci-artifacts-private
 
-      docker_registry_mode:
-        required: false
-        type: string
-        default: "gcr"
-
       environment:
         required: false
         type: string
@@ -98,7 +93,6 @@ jobs:
     
     with:
       android_release_keystore_path: ${{ inputs.android_release_keystore_path }}
-      docker_registry_mode: ${{ inputs.docker_registry_mode }}
       env_bucket_map: ${{ inputs.env_bucket_map }}
       environment: ${{ inputs.environment }}
       has_mobile: ${{ inputs.has_mobile }}
