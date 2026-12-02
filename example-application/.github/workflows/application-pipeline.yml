@@ -7,11 +7,6 @@ on:
         required: true
         type: string
 
-      project_docker_repository:
-        required: false
-        type: string
-        default: docker-repository-public
-
       functional_tests_dir:
         required: false
         type: string
