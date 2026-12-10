@@ -11,7 +11,7 @@ on:
       has_mobile:
         required: false
         type: boolean
-        default: true
+        default: false
       env_bucket_map:
         description: "YAML mapping of environment to release bucket"
         required: false
@@ -20,12 +20,7 @@ on:
           dev: vegito-app-dev-github-actions-ci-artifacts-private
           staging: vegito-app-staging-github-actions-ci-artifacts-private
           prod: vegito-app-prod-github-actions-ci-artifacts-private
-
       release_bucket_prefix:
-        required: false
-        type: string
-        default: ${{ github.repository }}
-      application_release_bucket_prefix:
         required: false
         type: string
         default: ${{ github.repository }}
