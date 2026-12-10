@@ -40,7 +40,7 @@ USER ${non_root_user}
 
 ENV NON_ROOT_USER=${non_root_user}
 
-WORKDIR ${HOME}
+WORKDIR /home/debian
 
 USER ${non_root_user}
 COPY container-entrypoint.sh /usr/local/bin/clarinet-entrypoint.sh

@@ -27,13 +27,13 @@ RUN usermod -l ${non_root_user} ${NON_ROOT_USER} \
 
 ENV NON_ROOT_USER=${non_root_user}
 USER ${non_root_user}
-WORKDIR ${HOME}
+WORKDIR /home/debian
 
 
 USER ${non_root_user}
 
 ENV HOME=/home/debian
-WORKDIR ${HOME}
+WORKDIR /home/debian
 
 COPY container-install.sh /usr/local/bin/trivy-container-install.sh
 COPY entrypoint.sh /usr/local/bin/trivy-entrypoint.sh

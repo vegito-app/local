@@ -21,11 +21,11 @@ ENV NON_ROOT_USER=${non_root_user}
 ARG builder_home=/home/debian
 ENV HOME=${builder_home}
 
-RUN mkdir -p ${HOME}/src ${HOME}/src/local
-WORKDIR ${HOME}/src
+RUN mkdir -p /home/debian/src /home/debian/src/local
+WORKDIR /home/debian/src
 
-ENV GOMODCACHE=${HOME}/go/pkg/mod
-ENV GOCACHE=${HOME}/.cache/go-build
+ENV GOMODCACHE=/home/debian/go/pkg/mod
+ENV GOCACHE=/home/debian/.cache/go-build
 ENV GOFLAGS="-mod=readonly -trimpath"
 
 COPY backend/go.mod backend/go.sum ./backend/

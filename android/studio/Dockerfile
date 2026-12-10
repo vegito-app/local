@@ -22,10 +22,10 @@ ENV NON_ROOT_USER=${non_root_user}
 
 USER ${non_root_user}
 
-WORKDIR ${HOME}
+WORKDIR /home/debian
 
 # Android SDK complete (NDK + build-tools)
-ENV ANDROID_SDK=${HOME}/Android/Sdk
+ENV ANDROID_SDK=/home/debian/Android/Sdk
 ENV PATH=${PATH}:${ANDROID_SDK}/cmdline-tools/latest/bin:${ANDROID_SDK}/platform-tools:${ANDROID_SDK}/build-tools/34.0.0
 ARG android_ndk_version
 RUN sdkmanager \
@@ -34,10 +34,10 @@ RUN sdkmanager \
   "platforms;android-36" \
   "ndk;${android_ndk_version}"
 
-ENV PATH=${HOME}/node_modules/.bin:${PATH}
+ENV PATH=/home/debian/node_modules/.bin:${PATH}
 
 # Android Studio
-ENV STUDIO_PATH=${HOME}/android-studio
+ENV STUDIO_PATH=/home/debian/android-studio
 ENV PATH=${STUDIO_PATH}/bin:${PATH}
 ARG android_studio_version
 # RUN curl -o /tmp/android-studio.tar.gz -L "https://redirector.gvt1.com/edgedl/android/studio/ide-zips/${android_studio_version}/android-studio-${android_studio_version}-linux.tar.gz" && \

@@ -3,8 +3,8 @@ FROM gobuilder AS build
 ARG builder_home=/home/debian
 ENV HOME=${builder_home}
 
-RUN mkdir -p ${HOME}/src ${HOME}/src/local
-WORKDIR ${HOME}/src
+RUN mkdir -p /home/debian/src /home/debian/src/local
+WORKDIR /home/debian/src
 
 COPY --from=local local.mk local/
 

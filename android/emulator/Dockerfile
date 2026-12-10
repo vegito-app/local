@@ -20,7 +20,7 @@ ENV NON_ROOT_USER=${non_root_user}
 USER ${non_root_user}
 
 # 📦 Android SDK (without build-tools or NDK)
-ENV ANDROID_SDK=${HOME}/Android/Sdk
+ENV ANDROID_SDK=/home/debian/Android/Sdk
 ENV ANDROID_HOME=${ANDROID_SDK}
 ENV PATH=${PATH}:${ANDROID_SDK}/cmdline-tools/latest/bin:${ANDROID_SDK}/emulator:${ANDROID_SDK}/platform-tools
 
