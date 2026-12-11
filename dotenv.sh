@@ -16,13 +16,32 @@ DEV_GOOGLE_CLOUD_PROJECT_ID=${DEV_GOOGLE_CLOUD_PROJECT_ID:-moov-dev-439608}
 GOOGLE_CLOUD_PROJECT_ID=${GOOGLE_CLOUD_PROJECT_ID:-${DEV_GOOGLE_CLOUD_PROJECT_ID}}
 
 currentWorkingDir=${WORKING_DIR:-${PWD}}
+dockerSocket="${VEGITO_DOCKER_SOCKET:-/var/run/docker.sock}"
 
-# Autodetect KVM GID
-if [ -z "${KVM_GID:-}" ] && [ -e /dev/kvm ]; then
+# Docker
+if [ -z "${DOCKER_GID:-}" ] && [ -S "${dockerSocket}" ]; then
+    DOCKER_GID="$(stat -c '%g' "${dockerSocket}")"
+fi
+
+# KVM
+if [ -z "${KVM_GID:-}" ] && [ -c /dev/kvm ]; then
     KVM_GID="$(stat -c '%g' /dev/kvm)"
 fi
 
+# Render
+if [ -z "${RENDER_GID:-}" ] && [ -c /dev/dri/renderD128 ]; then
+    RENDER_GID="$(stat -c '%g' /dev/dri/renderD128)"
+fi
+
+# Video
+if [ -z "${VIDEO_GID:-}" ] && [ -c /dev/dri/card0 ]; then
+    VIDEO_GID="$(stat -c '%g' /dev/dri/card0)"
+fi
+
+DOCKER_GID="${DOCKER_GID:-}"
 KVM_GID="${KVM_GID:-}"
+RENDER_GID="${RENDER_GID:-}"
+VIDEO_GID="${VIDEO_GID:-}"
 
 # Ensure the current working directory exists.
 # Create default .env file with minimum required values to start.
@@ -53,7 +72,16 @@ DEV_GOOGLE_IDP_OAUTH_KEY_SECRET_ID=projects/${DEV_GOOGLE_CLOUD_PROJECT_ID}/secre
 DEV_GOOGLE_IDP_OAUTH_CLIENT_ID_SECRET_ID=projects/${DEV_GOOGLE_CLOUD_PROJECT_ID}/secrets/google-idp-oauth-client-id/versions/latest
 DEV_STRIPE_KEY_SECRET_SECRET_ID=projects/${DEV_GOOGLE_CLOUD_PROJECT_ID}/secrets/stripe-key/versions/latest
 # 
+VEGITO_DOCKER_SOCKET=${dockerSocket}
+#
+DOCKER_GID=${DOCKER_GID}
 KVM_GID=${KVM_GID}
+RENDER_GID=${RENDER_GID}
+VIDEO_GID=${VIDEO_GID}
+#
+VEGITO_DOCKER_HARDWARE_PROFILE=${VEGITO_DOCKER_HARDWARE_PROFILE:-auto}
+VEGITO_DOCKER_SOCKET_PROFILE=${VEGITO_DOCKER_SOCKET_PROFILE:-auto}
+#
 VEGITO_DOCKER_DEBIAN_DESKTOP_X_DISPLAY_MODE=${VEGITO_DOCKER_DEBIAN_DESKTOP_X_DISPLAY_MODE:-auto}
 #
 FIREBASE_ADMINSDK_SERVICEACCOUNT_ID=projects/${GOOGLE_CLOUD_PROJECT_ID}/secrets/firebase-adminsdk-service-account-key/versions/latest
@@ -301,5 +329,9 @@ EOF
 # ------------------------------------------------------------
 # Hardware profile selection
 # ------------------------------------------------------------
+./dev/hardware/profile.sh
 
-./hardware/select-profile.sh
+# ------------------------------------------------------------
+# Docker profile selection
+# ------------------------------------------------------------
+./dev/docker/profile.sh

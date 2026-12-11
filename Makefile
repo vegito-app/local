@@ -47,7 +47,8 @@ LOCAL_DOCKER_COMPOSE ?= docker compose \
   -f $(LOCAL_TRIVY_DIR)/docker-compose.yml \
   -f $(LOCAL_DIR)/.docker-compose-services-override.yml \
   -f $(LOCAL_DIR)/.docker-compose-networks-override.yml \
-  -f $(LOCAL_DIR)/.docker-compose-hardware-override.yml
+  -f $(LOCAL_DIR)/.docker-compose-hardware-override.yml \
+  -f $(LOCAL_DIR)/.docker-compose-docker-override.yml
 
 LOCAL_ANDROID_DOCKER_COMPOSE_SERVICES ?= \
   studio
