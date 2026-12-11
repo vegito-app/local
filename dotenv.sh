@@ -142,20 +142,25 @@ services:
       - ${LOCAL_WORKSPACE:-${PWD}}:${PWD}:cached
 
   android-studio:
-    cap_add:
-      - SYS_NICE
     tty: true
     env_file:
       - .env
     image: ${LOCAL_DOCKER_PUBLIC_IMAGES_BASE_NAME}:android-studio-latest
     environment:
-      LOCAL_WORKSPACE_DIR: ${LOCAL_WORKSPACE_DIR:-${PWD}}
+      DISPLAY_RESOLUTION:
+      DISPLAY:
       LOCAL_ANDROID_CONTAINER_EXEC: ""
       LOCAL_ANDROID_DEBUG_APK_PATH: mobile/build/app/outputs/flutter-apk/app-debug.apk
+      LOCAL_ANDROID_EMULATOR_AVD_HEADLESS_ARGS:
+      LOCAL_ANDROID_EMULATOR_AVD_NAME:
       LOCAL_ANDROID_EMULATOR_AVD_ON_START: true
       LOCAL_ANDROID_EMULATOR_DATA: ${PWD}/.${PWD}/example-application/tests/mobile_images
+      LOCAL_ANDROID_PACKAGE_NAME: ${LOCAL_ANDROID_PACKAGE_NAME:-dev.vegito.app.android}
       LOCAL_ANDROID_STUDIO_CONTAINER_CACHE: ${PWD}/.containers/android-studio
-      # LOCAL_ANDROID_STUDIO_CONTAINER_INSTALL: false
+      LOCAL_ANDROID_STUDIO_CONTAINER_INSTALL:
+      LOCAL_ANDROID_STUDIO_ON_START:
+      LOCAL_WORKSPACE_DIR: ${LOCAL_WORKSPACE_DIR:-${PWD}}
+      XPRA_ARGS:
     volumes:
       - ${LOCAL_WORKSPACE_DIR:-${PWD}}:${PWD}:cached
     working_dir: ${PWD}/example-application/mobile
@@ -326,12 +331,4 @@ services:
       - "2976"
 EOF
 
-# ------------------------------------------------------------
-# Hardware profile selection
-# ------------------------------------------------------------
-./dev/hardware/profile.sh
-
-# ------------------------------------------------------------
-# Docker profile selection
-# ------------------------------------------------------------
-./dev/docker/profile.sh
+./dev/profile.sh

@@ -90,13 +90,6 @@ $(LOCAL_RELEASE_IMAGES_GROUPS:%=vegito-docker-images-%-release-ci):
 VEGITO_DOCKER_BUILDX_BUILD_GROUPS ?= \
 	release \
 	local-project-builder \
-	local-android \
-	local-android-runners \
-	local-android-builders \
-	local-android-emulator \
-	local-android-appium \
-	local-android-studio \
-	local-clarinet-devnet \
 	local-firebase-emulators \
 	local-github-actions-runner \
 	local-robotframework \
@@ -113,7 +106,7 @@ VEGITO_DOCKER_BUILDX_BUILD_GROUPS ?= \
 	vegito-example-application-mobile \
 	vegito-example-application-tests 
 
-vegito-docker-group-tags-list-ci: $(VEGITO_DOCKER_BUILDX_BUILD_GROUPS:%=%-docker-group-tags-list-ci)
+vegito-docker-group-tags-list-ci: $(VEGITO_DOCKER_BUILDX_BAKE_TARGETS_BUILD_GROUPS:%=%-docker-group-tags-list-ci)
 .PHONY: vegito-docker-group-tags-list-ci
 
 $(VEGITO_DOCKER_BUILDX_BAKE_TARGETS_BUILD_GROUPS:%=%-docker-group-tags-list-ci):

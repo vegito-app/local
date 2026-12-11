@@ -1,22 +1,23 @@
-VEGITO_PROJECT_NAME := vegito-local
-VEGITO_DOCKER_PUBLIC_REGISTRY ?= registry-public.vegito.app
-
-VEGITO_DOCKER_PUBLIC_REPOSITORY := $(or $(VEGITO_DOCKER_PUBLIC_REPOSITORY), $(VEGITO_DOCKER_PUBLIC_REGISTRY)/vegito-app)
-LOCAL_DOCKER_PUBLIC_IMAGES_BASE_NAME := $(or $(LOCAL_DOCKER_PUBLIC_IMAGES_BASE_NAME), $(VEGITO_DOCKER_PUBLIC_REPOSITORY)/vegito-local)
-VEGITO_EXAMPLE_APPLICATION_PUBLIC_DOCKER_IMAGES_BASE_NAME ?= $(LOCAL_DOCKER_PUBLIC_IMAGES_BASE_NAME):example-application
-VEGITO_EXAMPLE_APPLICATION_MOBILE_IMAGE ?= $(VEGITO_EXAMPLE_APPLICATION_PUBLIC_DOCKER_IMAGES_BASE_NAME)-mobile-$(VERSION)
-
 GIT_HEAD_VERSION := $(shell git describe --tags --abbrev=7 --match "v*" 2>/dev/null)
+
 export VERSION ?= $(GIT_HEAD_VERSION)
 
 ifeq ($(strip $(VERSION)),)
 export VERSION ?= latest
 endif
 
+VEGITO_PROJECT_NAME := vegito-local
+
 COMPOSE_PROJECT_NAME ?= $(VEGITO_PROJECT_NAME)-$(VEGITO_PROJECT_USER)
 
-export LOCAL_ROBOTFRAMEWORK_TESTS_DIR = $(VEGITO_EXAMPLE_APPLICATION_TESTS_DIR)/robot
-export LOCAL_ROBOTFRAMEWORK_TESTS_OUTPUT_DIR ?= $(VEGITO_EXAMPLE_APPLICATION_TESTS_DIR)/output
+VEGITO_DOCKER_PUBLIC_REGISTRY ?= registry-public.vegito.app
+
+VEGITO_DOCKER_PUBLIC_REPOSITORY      := $(or $(VEGITO_DOCKER_PUBLIC_REPOSITORY), $(VEGITO_DOCKER_PUBLIC_REGISTRY)/vegito-app)
+LOCAL_DOCKER_PUBLIC_IMAGES_BASE_NAME := $(or $(LOCAL_DOCKER_PUBLIC_IMAGES_BASE_NAME), $(VEGITO_DOCKER_PUBLIC_REPOSITORY)/vegito-local)
+
+VEGITO_EXAMPLE_APPLICATION_PUBLIC_DOCKER_IMAGES_BASE_NAME ?= $(LOCAL_DOCKER_PUBLIC_IMAGES_BASE_NAME):example-application
+
+VEGITO_EXAMPLE_APPLICATION_MOBILE_IMAGE ?= $(VEGITO_EXAMPLE_APPLICATION_PUBLIC_DOCKER_IMAGES_BASE_NAME)-mobile-$(VERSION)
 
 LOCAL_DOCKER_BUILDX_BAKE_IMAGES ?= \
   clarinet-devnet \
@@ -24,11 +25,14 @@ LOCAL_DOCKER_BUILDX_BAKE_IMAGES ?= \
   firebase-emulators \
   vault-dev \
   stripe \
-  trivy 
+  trivy
+
+export LOCAL_ANDROID_STUDIO_IMAGE ?= ${LOCAL_DOCKER_PUBLIC_IMAGES_BASE_NAME}:android-studio-v1.43.0
+export LOCAL_ANDROID_APPIUM_IMAGE ?= ${LOCAL_DOCKER_PUBLIC_IMAGES_BASE_NAME}:android-appium-v1.43.0
 
 LOCAL_DOCKER_BUILDX_BAKE ?= \
-  VEGITO_EXAMPLE_APPLICATION_MOBILE_BUILDER_CONTEXT=target:local-android-studio-version-ci \
-  VEGITO_EXAMPLE_APPLICATION_MOBILE_RUNNER_CONTEXT=target:local-android-appium-version-ci \
+  VEGITO_EXAMPLE_APPLICATION_MOBILE_BUILDER_CONTEXT=docker-image://$(LOCAL_ANDROID_STUDIO_IMAGE) \
+  VEGITO_EXAMPLE_APPLICATION_MOBILE_RUNNER_CONTEXT=docker-image://$(LOCAL_ANDROID_APPIUM_IMAGE) \
   VEGITO_EXAMPLE_APPLICATION_TESTS_ROBOTFRAMEWORK_CONTEXT=target:local-robotframework-version-ci \
   docker buildx bake \
   -f $(LOCAL_DIR)/docker-bake.hcl \
@@ -40,9 +44,11 @@ LOCAL_DOCKER_BUILDX_BAKE ?= \
   -f $(VEGITO_EXAMPLE_APPLICATION_DIR)/docker-bake.hcl \
   $(EXAMPLE_APPLICATION_DOCKER_BUILDX_BAKE_IMAGES:%=-f $(VEGITO_EXAMPLE_APPLICATION_DIR)/%/docker-bake.hcl)
 
+export LOCAL_ROBOTFRAMEWORK_TESTS_DIR = $(VEGITO_EXAMPLE_APPLICATION_TESTS_DIR)/robot
+export LOCAL_ROBOTFRAMEWORK_TESTS_OUTPUT_DIR ?= $(VEGITO_EXAMPLE_APPLICATION_TESTS_DIR)/output
+
 LOCAL_DOCKER_COMPOSE ?= docker compose \
   -f $(LOCAL_DIR)/docker-compose.yml \
-  -f $(LOCAL_ANDROID_DIR)/docker-compose.yml \
   -f $(VEGITO_EXAMPLE_APPLICATION_DIR)/docker-compose.yml \
   -f $(LOCAL_TRIVY_DIR)/docker-compose.yml \
   -f $(LOCAL_DIR)/.docker-compose-services-override.yml \
@@ -66,6 +72,7 @@ LOCAL_DOCKER_BUILDX_BUILD_GROUPS ?= \
   builders \
   services \
   applications
+
 GCLOUD ?= $(LOCAL_DOCKER_COMPOSE) run -it --rm --entrypoint=gcloud dev --project=$(GOOGLE_CLOUD_PROJECT_ID)
 
 export VEGITO_EXAMPLE_APPLICATION_DIR ?= $(LOCAL_DIR)/example-application
@@ -106,11 +113,11 @@ images-groups-build: vegito-docker-images
 .PHONY: images-groups-build
 
 # Allow a CI environment variable to override this value if a shorten build is more suitable.
-LOCAL_RELEASE_IMAGES_CI_TARGETS ?= vegito-docker-images-multi-registry-release-ci
+LOCAL_IMAGES_CI_RELEASE_TARGETS ?= vegito-docker-images-multi-registry-release-ci
 
 # CI: build and push all images in parallel.
 # Fastest path; requires runners with enough CPU, RAM and disk I/O.
-images-ci: $(LOCAL_RELEASE_IMAGES_CI_TARGETS)
+images-ci: $(LOCAL_IMAGES_CI_RELEASE_TARGETS)
 .PHONY: images-ci
 
 # CI: build and push images in smaller groups.

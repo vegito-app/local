@@ -120,8 +120,6 @@ variable "platforms" {
 group "vegito-app-local-dev" {
   targets = [
     "local-project-builder",
-    "local-android",
-    "local-clarinet-devnet",
     "local-firebase-emulators",
     "local-github-actions-runner",
     "local-robotframework",
@@ -134,8 +132,6 @@ group "vegito-app-local-dev" {
 group "vegito-app-local-dev-ci" {
   targets = [
     "local-project-builder-latest-ci",
-    "local-android-ci",
-    "local-clarinet-devnet-ci",
     "local-firebase-emulators-ci",
     "local-github-actions-runner-ci",
     "local-robotframework-ci",
