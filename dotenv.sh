@@ -125,7 +125,7 @@ services:
       LOCAL_ANDROID_CONTAINER_EXEC: ""
       LOCAL_ANDROID_DEBUG_APK_PATH: mobile/build/app/outputs/flutter-apk/app-debug.apk
       LOCAL_ANDROID_EMULATOR_AVD_ON_START: true
-      LOCAL_ANDROID_EMULATOR_DATA=${PWD}/.${PWD}/example-application/tests/mobile_images
+      LOCAL_ANDROID_EMULATOR_DATA: ${PWD}/.${PWD}/example-application/tests/mobile_images
       LOCAL_ANDROID_STUDIO_CONTAINER_CACHE: ${PWD}/.containers/android-studio
       # LOCAL_ANDROID_STUDIO_CONTAINER_INSTALL: false
     volumes:
