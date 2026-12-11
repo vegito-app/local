@@ -136,7 +136,12 @@ jobs:
           VEGITO_DOCKER_REGISTRIES: ${{ vars.VEGITO_DOCKER_REGISTRIES }}
           VEGITO_DOCKER_BUILDX_ARM_BUILDER_ENDPOINT: ${{ vars.VEGITO_DOCKER_BUILDX_ARM_BUILDER_ENDPOINT }}
         run: |
-          make gcloud-config-set-project
+          set -euo pipefail
+
+          : "${GOOGLE_CLOUD_PROJECT_ID:?Missing GOOGLE_CLOUD_PROJECT_ID}"
+
+          gcloud config set project "${GOOGLE_CLOUD_PROJECT_ID}"
+
           make docker-login
           make docker-buildx-setup
 
