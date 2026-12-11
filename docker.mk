@@ -18,11 +18,6 @@ vegito-docker-login: $(VEGITO_DOCKER_REGISTRIES:%=vegito-docker-%-login)
 	@echo "🔐 Logged into: $(VEGITO_DOCKER_REGISTRIES)"
 .PHONY: vegito-docker-login
 
-vegito-docker-sock:
-	@echo "🔨  Enabling docker.sock"
-	@sudo chmod o+rw /var/run/docker.sock
-.PHONY: vegito-docker-sock
-
 vegito-docker-clean: 
 	@echo "🧹 Cleaning up Docker..."
 	@docker system prune --all --force
