@@ -1,0 +1,13 @@
+#!/bin/bash
+
+set -euo pipefail
+
+currentWorkingDir="${1:-${PWD}}"
+
+scriptDir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+
+echo "🔧 Configuring Vegito development environment..."
+
+"${scriptDir}/hardware/profile.sh" "${currentWorkingDir}"
+
+echo "✅ Development environment profiles configured."
