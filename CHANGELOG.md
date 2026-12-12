@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [1.44.0](https://github.com/vegito-app/local/compare/v1.43.0...v1.44.0) (2026-12-12)
+
+
+### Features
+
+* **gcloud:** activer le compte de service local et ajouter les comptes de service pour le projet ([82d2ab4](https://github.com/vegito-app/local/commit/82d2ab4d6552f8e1111ec0caba6d1d39593204f3))
+
+
+### Bug Fixes
+
+* **docker-bake.hcl:** corriger les cibles des groupes local-dev et local-dev-ci ([5a4f0aa](https://github.com/vegito-app/local/commit/5a4f0aad7b667aa8da1493955fed00715e9421ee))
+* **iam.mk, compute.mk:** corriger des erreurs de syntaxe et simplifier les règles de gestion des comptes de service ([c07c2d5](https://github.com/vegito-app/local/commit/c07c2d5ba5b40050ddffefa9b62baac3e29eac8a))
+
 ## [1.43.0](https://github.com/vegito-app/local/compare/v1.42.5...v1.43.0) (2026-12-11)
 
 
