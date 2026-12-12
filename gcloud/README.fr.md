@@ -1,3 +1,6 @@
+[![Vegito GCloud Release](https://github.com/vegito-app/gcloud/actions/workflows/main.yml/badge.svg)](https://github.com/vegito-app/gcloud/actions/workflows/main.yml)
+![Vegito GCloud Release Version](https://img.shields.io/github/v/release/vegito-app/gcloud?sort=semver)
+
 ## 🔐 Gestion des identités `gcloud` et bonnes pratiques
 
 L’authentification `gcloud` peut se faire de deux manières :
@@ -67,11 +70,11 @@ L’authentification `gcloud` peut se faire de deux manières :
 
 ---
 
-### ⚠️ Important — Définir `VEGITO_PROJECT_USER` dans `.env`
+### ⚠️ Important — Définir `PROJECT_USER` dans `.env`
 
-Pour que les noms des comptes de service (SA) soient correctement générés, tu dois définir la variable `VEGITO_PROJECT_USER` dans le fichier `.env` local, par exemple :
+Pour que les noms des comptes de service (SA) soient correctement générés, tu dois définir la variable `PROJECT_USER` dans le fichier `.env` local, par exemple :
 
-VEGITO_VEGITO_PROJECT_USER=user-id
+VEGITO_PROJECT_USER=user-id
 
 ```
 

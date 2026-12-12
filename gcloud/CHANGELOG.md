@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [1.5.0](https://github.com/vegito-app/gcloud/compare/v1.4.0...v1.5.0) (2026-04-08)
+
+
+### Features
+
+* **github-actions:** add public GCP info collection and update version finalize ([fbc7e8b](https://github.com/vegito-app/gcloud/commit/fbc7e8bd8568f27805832a58d644b004a438fdab))
+
+## [1.4.0](https://github.com/vegito-app/gcloud/compare/v1.3.0...v1.4.0) (2026-04-08)
+
+
+### Features
+
+* **user.mk:** add service account configuration for Vegito GCloud Developer ([37d27bd](https://github.com/vegito-app/gcloud/commit/37d27bd0da8fc6da05119422c3393b7db938f219))
+
 ## [1.3.0](https://github.com/vegito-app/gcloud/compare/v1.2.0...v1.3.0) (2026-04-07)
 
 

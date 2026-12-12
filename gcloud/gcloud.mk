@@ -2,6 +2,9 @@ VEGITO_GCLOUD_DIR ?= $(CURDIR)
 
 GCLOUD ?= gcloud --project=$(GOOGLE_CLOUD_PROJECT_ID)
 
+GOOGLE_CLOUD_REGION ?= europe-west1
+GOOGLE_CLOUD_DOCKER_REGISTRY ?= $(GOOGLE_CLOUD_REGION)-docker.pkg.dev
+
 -include $(VEGITO_GCLOUD_DIR)/auth.mk
 -include $(VEGITO_GCLOUD_DIR)/compute.mk
 -include $(VEGITO_GCLOUD_DIR)/docker.mk
@@ -24,23 +27,23 @@ gcloud-config-set-project:
 	@$(GCLOUD) config set project $(GOOGLE_CLOUD_PROJECT_ID)
 .PHONY:gcloud-config-set-project
 
-GOOGLE_SERVICES_API = serviceusage cloudbilling
+GCLOUD_SERVICES_API = serviceusage cloudbilling
 
-gcloud-services-apis-enable: $(GOOGLE_SERVICES_API:%=gcloud-services-enable-%-api)
+gcloud-services-apis-enable: $(GCLOUD_SERVICES_API:%=gcloud-services-enable-%-api)
 	@echo "✅ Enabled required Google Cloud APIs."
 .PHONY: gcloud-services-apis-enable
 
-gcloud-services-apis-disable: $(GOOGLE_SERVICES_API:%=gcloud-services-disable-%-api)
+gcloud-services-apis-disable: $(GCLOUD_SERVICES_API:%=gcloud-services-disable-%-api)
 	@echo "🚫 Disabled specified Google Cloud APIs."
 .PHONY: gcloud-services-apis-disable
 
-$(GOOGLE_SERVICES_API:%=gcloud-services-enable-%-api):
+$(GCLOUD_SERVICES_API:%=gcloud-services-enable-%-api):
 	@$(GCLOUD) services enable $(@:gcloud-services-enable-%-api=%).googleapis.com --project=$(GOOGLE_CLOUD_PROJECT_ID)
-.PHONY: $(GOOGLE_SERVICES_API:%=gcloud-services-enable-%-api)
+.PHONY: $(GCLOUD_SERVICES_API:%=gcloud-services-enable-%-api)
 
-$(GOOGLE_SERVICES_API:%=gcloud-services-disable-%-api):
+$(GCLOUD_SERVICES_API:%=gcloud-services-disable-%-api):
 	@$(GCLOUD) services disable $(@:gcloud-services-disable-%-api=%).googleapis.com --project=$(GOOGLE_CLOUD_PROJECT_ID)
-.PHONY: $(GOOGLE_SERVICES_API:%=gcloud-services-disable-%-api)
+.PHONY: $(GCLOUD_SERVICES_API:%=gcloud-services-disable-%-api)
 
 gcloud-apikeys-list:
 	@$(GCLOUD) alpha services api-keys list
