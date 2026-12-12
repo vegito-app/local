@@ -6,8 +6,8 @@ GCLOUD ?= gcloud --project=$(GOOGLE_CLOUD_PROJECT_ID)
 -include $(VEGITO_GCLOUD_DIR)/compute.mk
 -include $(VEGITO_GCLOUD_DIR)/docker.mk
 -include $(VEGITO_GCLOUD_DIR)/firebase.mk
--include $(VEGITO_GCLOUD_DIR)/iam.mk
 -include $(VEGITO_GCLOUD_DIR)/user.mk
+-include $(VEGITO_GCLOUD_DIR)/iam.mk
 
 gcloud-project-set:
 	@echo "🔧 Configuring current project to $(GOOGLE_CLOUD_PROJECT_ID)."
