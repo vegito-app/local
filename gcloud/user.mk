@@ -1,3 +1,10 @@
+ROOT_ADMIN_SERVICE_ACCOUNT ?= root-admin@$(PROD_GOOGLE_CLOUD_PROJECT_ID).iam.gserviceaccount.com
+VEGITO_GCLOUD_DEVELOPER_SERVICE_ACCOUNT	?= $(VEGITO_PROJECT_USER)-dev@$(GOOGLE_CLOUD_PROJECT_ID).iam.gserviceaccount.com
+
+GCLOUD_SERVICE_ACCOUNTS ?= $(sort \
+    $(VEGITO_GCLOUD_DEVELOPER_SERVICE_ACCOUNT) \
+    $(ROOT_ADMIN_SERVICE_ACCOUNT))
+
 gcloud-user-sa-permission-list:
 	@$(GCLOUD) projects get-iam-policy "$(GOOGLE_CLOUD_PROJECT_ID)" \
 	  --format=json \

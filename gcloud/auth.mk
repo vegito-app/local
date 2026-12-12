@@ -68,7 +68,7 @@ gcloud-auth-config-set-account-user-email:
 
 gcloud-auth-serviceaccount-activate: $(GOOGLE_APPLICATION_CREDENTIALS)
 	@echo "🔧 Activating local service account: $< ..."
-# 	@$(GCLOUD) auth activate-service-account --key-file="$<"
+	@$(GCLOUD) auth activate-service-account --key-file="$<"
 .PHONY: gcloud-auth-serviceaccount-activate
 
 # ADC (Application Default Credentials: https://cloud.google.com/docs/authentication/provide-credentials-adc?hl=en)
@@ -80,8 +80,6 @@ gcloud-auth-default-application-credentials:
 	@echo "💰 Setting quota project for application default credentials..."
 	@$(GCLOUD) auth application-default set-quota-project $(GOOGLE_CLOUD_PROJECT_ID)
 .PHONY: gcloud-auth-default-application-credentials
-
-ROOT_ADMIN_SERVICE_ACCOUNT = root-admin@$(GOOGLE_CLOUD_PROJECT_ID).iam.gserviceaccount.com
 
 # set INFRA_ENV=prod in the environment to use root admin service account
 gcloud-root-admin-credentials:
