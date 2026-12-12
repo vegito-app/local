@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   version-changelog:
-    uses: vegito-app/local/.github/workflows/version-changelog.yml@v1.19.1
+    uses: vegito-app/local/.github/workflows/version-changelog.yml@v1.21.0
     secrets: inherit
 
   version-metadata:
@@ -23,7 +23,7 @@ jobs:
     strategy:
       matrix:
         environment: [dev, staging, prod]
-    uses: vegito-app/local/.github/workflows/version-metadata.yml@v1.19.1
+    uses: vegito-app/local/.github/workflows/version-metadata.yml@v1.21.0
 
     with:
       environment: ${{ matrix.environment }}
@@ -37,7 +37,6 @@ jobs:
 
   collect-gcp-infos:
     needs: version-changelog
-
     continue-on-error: true
     strategy:
       fail-fast: false
@@ -109,15 +108,75 @@ jobs:
           gcloud storage cp artifacts/RELEASE_BODY.md \
             ${gs_path}
 
+  collect-gcp-infos-public:
+    needs: version-changelog
+    outputs:
+      public_release: ${{ steps.generate-public.outputs.content }}
+    continue-on-error: true
+
+    runs-on: self-hosted
+    environment: prod
+    env:
+      VERSION: ${{ needs.version-changelog.outputs.version }}
+      GOOGLE_CLOUD_WORKLOAD_IDENTITY_PROVIDER: projects/${{ secrets.GOOGLE_CLOUD_PROJECT_NUMBER }}/locations/global/workloadIdentityPools/${{ vars.WORKLOAD_IDENTITY_POOL_ID }}/providers/${{ vars.WORKLOAD_IDENTITY_PROVIDER_ID }}
+      GOOGLE_CLOUD_PROJECT_ID: ${{ secrets.GOOGLE_CLOUD_PROJECT_ID }}
+      GOOGLE_CLOUD_REGION: ${{ secrets.GOOGLE_CLOUD_REGION }}
+      INFRA_ENV: ${{ matrix.environment }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ env.GOOGLE_CLOUD_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: github-actions-main@${{ env.GOOGLE_CLOUD_PROJECT_ID }}.iam.gserviceaccount.com
+          project_id: ${{ env.GOOGLE_CLOUD_PROJECT_ID }}
+          token_format: "access_token"
+          export_environment_variables: true
+
+      - name: Collect GCP metadata
+        run: |
+          make gcloud-config-set-project
+
+      - run: |
+          mkdir -p artifacts
+
+          PUBLIC_OUTPUT=artifacts/RELEASE_PUBLIC.md
+          {
+            echo "## 🌍 Infrastructure Overview"
+            echo ""
+
+            echo "- Multi-environment setup: dev / staging / prod"
+            echo "- Google Cloud (Cloud Run, Artifact Registry, IAM)"
+            echo "- Firebase (Auth, Firestore, Storage)"
+            echo "- CI/CD with GitHub Actions"
+            echo "- Terraform-managed infrastructure"
+            echo ""
+
+            echo "## 📦 Release"
+            echo ""
+            echo "Version: ${VERSION}"
+            echo ""
+
+          } > "$PUBLIC_OUTPUT"
+
+      - name: Expose public release
+        id: generate-public
+        run: |
+          echo "content<<EOF" >> $GITHUB_OUTPUT
+          cat artifacts/RELEASE_PUBLIC.md >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
+
   finalize:
-    needs: [version-metadata, version-changelog]
-    uses: vegito-app/local/.github/workflows/version-finalize.yml@v1.19.1
+    needs: [version-metadata, version-changelog, collect-gcp-infos-public]
+    uses: vegito-app/local/.github/workflows/version-finalize.yml@v1.21.0
     with:
       environment: prod
       version: ${{ needs.version-changelog.outputs.version }}
       changelog: ${{ needs.version-changelog.outputs.changelog }}
       release_title: "GCloud Infrastructure Release ${{ needs.version-changelog.outputs.version }}"
       commit_sha: ${{ needs.version-changelog.outputs.commit_sha }}
+      public_release: ${{ needs.collect-gcp-infos-public.outputs.public_release }}
     secrets:
       GOOGLE_CLOUD_PROJECT_ID: ${{ secrets.GOOGLE_CLOUD_PROJECT_ID }}
       GOOGLE_CLOUD_SERVICE_ACCOUNT_EMAIL: github-actions-release-reader@${{ secrets.GOOGLE_CLOUD_PROJECT_ID }}.iam.gserviceaccount.com

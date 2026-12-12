@@ -39,6 +39,21 @@ $(GCLOUD_SERVICE_ACCOUNTS:%=gcloud-%-serviceaccount-keys-rm):
 	  --quiet;
 .PHONY: $(GCLOUD_SERVICE_ACCOUNTS:%=gcloud-%-serviceaccount-keys-rm)
 
+VEGITO_GCLOUD_DEVELOPER_SERVICE_ACCOUNT ?= $(VEGITO_PROJECT_USER)-$(INFRA_ENV)@$(GOOGLE_CLOUD_PROJECT_ID).iam.gserviceaccount.com
+
+gcloud-user-sa-permission-list:
+	@$(GCLOUD) projects get-iam-policy "$(GOOGLE_CLOUD_PROJECT_ID)" \
+	  --format=json \
+	  | jq --arg ACCOUNT "$(VEGITO_GCLOUD_DEVELOPER_SERVICE_ACCOUNT)" ' \
+	  	.bindings[] \
+	  	| select(.members[]? == $(VEGITO_GCLOUD_DEVELOPER_SERVICE_ACCOUNT)) \
+	  	| .role' \
+	  | xargs -I{} gcloud iam roles describe {} \
+	  	--project="$(GOOGLE_CLOUD_PROJECT_ID)" \
+	  	--format="value(includedPermissions)" \
+  	  | wc -l
+.PHONY: gcloud-user-sa-permission-list
+
 gcloud-user-iam-sa-keys-list: gcloud-$(VEGITO_GCLOUD_DEVELOPER_SERVICE_ACCOUNT)-serviceaccount-keys-list
 .PHONY: gcloud-user-iam-sa-keys-list
 
