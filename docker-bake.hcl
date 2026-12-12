@@ -166,7 +166,7 @@ group "vegito-app-release-ci" {
 
 group "local-dev" {
   targets = [
-    "local-project-builder-latest",
+    "local-project-builder",
     "local-github-actions-runner",
     "local-robotframework",
     "local-vault-dev",
@@ -177,7 +177,7 @@ group "local-dev" {
 
 group "local-dev-ci" {
   targets = [
-    "local-project-builder-latest-ci",
+    "local-project-builder-ci",
     "local-github-actions-runner-ci",
     "local-robotframework-ci",
     "local-vault-dev-ci",
