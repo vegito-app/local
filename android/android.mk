@@ -8,9 +8,8 @@ LOCAL_ANDROID_APK_RUNNER_EMULATOR_IMAGE ?= ${LOCAL_DOCKER_PUBLIC_IMAGES_BASE_NAM
 
 LOCAL_ANDROID_DOCKER_BAKE_GROUPS ?= \
   runners \
-  builders \
-  services
-
+  builders
+  
 local-android-docker-images: 
 	@$(MAKE) -j $(LOCAL_ANDROID_DOCKER_BAKE_GROUPS:%=local-android-%-group)
 .PHONY: local-android-docker-images

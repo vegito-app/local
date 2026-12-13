@@ -107,16 +107,16 @@ $(VEGITO_DOCKER_BUILDX_BAKE_TARGETS_BUILD_GROUPS:%=%-docker-images-ci): vegito-d
 # For example, if you have a group called "vegito-app-release", you can set this variable to "vegito-app".
 LOCAL_DOCKER_BUILDX_RELEASE_IMAGES_GROUPS ?= vegito-app
 
-vegito-docker-buildx-images-release: $(LOCAL_DOCKER_BUILDX_RELEASE_IMAGES_GROUPS:%=vegito-docker-buildx-%-images-release)
-.PHONY: vegito-docker-buildx-images-release
+vegito-docker-buildx-groups-images-release: $(LOCAL_DOCKER_BUILDX_RELEASE_IMAGES_GROUPS:%=vegito-docker-buildx-%-images-release)
+.PHONY: vegito-docker-buildx-groups-images-release
 
 $(LOCAL_DOCKER_BUILDX_RELEASE_IMAGES_GROUPS:%=vegito-docker-buildx-%-images-release):
 	@$(LOCAL_DOCKER_BUILDX_BAKE) --print $(@:vegito-docker-buildx-%-images=%)
 	@$(LOCAL_DOCKER_BUILDX_BAKE) --load $(@:vegito-docker-buildx-%-images=%)
 .PHONY: $(LOCAL_DOCKER_BUILDX_RELEASE_IMAGES_GROUPS:%=vegito-docker-buildx-%-images-release)
 
-vegito-docker-buildx-images-release-ci: $(VEGITO_DOCKER_REGISTRIES:%=vegito-docker-buildx-%-images-release-ci)
-.PHONY: vegito-docker-buildx-images-release-ci
+vegito-docker-buildx-images-multi-registry-release-ci: $(VEGITO_DOCKER_REGISTRIES:%=vegito-docker-buildx-%-images-release-ci)
+.PHONY: vegito-docker-buildx-images-multi-registry-release-ci
 
 $(VEGITO_DOCKER_REGISTRIES:%=vegito-docker-buildx-%-images-release-ci):
 	@$(LOCAL_DOCKER_BUILDX_BAKE) --print $(@:vegito-docker-buildx-%-images-ci=%-ci)
@@ -149,8 +149,6 @@ $(VEGITO_DOCKER_BUILDX_BAKE_TARGETS_BUILD_GROUPS:%=%-docker-buildx-group-tags-li
 	$(VEGITO_DOCKER_BUILDX_BAKE) --print $(@:%-docker-buildx-group-tags-list-ci=%-ci) | jq -r '.target | to_entries[] | .value.tags[]'
 .PHONY: $(VEGITO_DOCKER_BUILDX_BAKE_TARGETS_BUILD_GROUPS:%=%-docker-buildx-group-tags-list-ci)
 
-
-
 vegito-docker-buildx-tags-list-ci-md:
 	@echo "### 🐳 Docker Release Image Tags (excluding latest):"
 	@set -e; \
@@ -161,8 +159,6 @@ vegito-docker-buildx-tags-list-ci-md:
 	  echo ""; \
 	done
 .PHONY: vegito-docker-buildx-tags-list-ci-md
-
-
 
 DOCKER ?= docker
 
@@ -177,11 +173,6 @@ $(VEGITO_DOCKER_BUILDX_BAKE_TARGETS:%=vegito-docker-buildx-%-images-update):
 .PHONY: $(VEGITO_DOCKER_BUILDX_BAKE_TARGETS:%=vegito-docker-buildx-%-images-update)
 
 VEGITO_DOCKER_IMAGES_RELEASE_TARGET ?= local-release
-
-vegito-docker-buildx-images-release:
-	@$(VEGITO_DOCKER_BUILDX_BAKE) --print $(VEGITO_DOCKER_IMAGES_RELEASE_TARGET)
-	@$(VEGITO_DOCKER_BUILDX_BAKE) --load $(VEGITO_DOCKER_IMAGES_RELEASE_TARGET)
-.PHONY: vegito-docker-buildx-images-release
 
 vegito-docker-buildx-images-release:
 	@$(VEGITO_DOCKER_BUILDX_BAKE) --print $(VEGITO_DOCKER_IMAGES_RELEASE_TARGET)
