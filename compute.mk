@@ -14,5 +14,5 @@ gcloud-compute-list-available-machine-type:
 
 gcloud-compute-quotas:
 	@echo GCP compute quotas:
-	@$(GCLOUD) compute regions describe $(GOOGLE_CLOUD_REGION) --format="flattened(quotas)
+	@$(GCLOUD) compute regions describe $(GOOGLE_CLOUD_REGION) --format="flattened(quotas)"
 .PHONY: gcloud-compute-quotas
