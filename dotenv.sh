@@ -197,7 +197,7 @@ services:
 EOF
 
 dockerGcloudName=${VEGITO_LOCAL_DOCKER_GCLOUD_NAME:-dev}
-dockerComposeGcloudsOverride=${WORKING_DIR:-${PWD}}/.docker-compose-networks-override.yml
+dockerComposeGcloudsOverride=${WORKING_DIR:-${PWD}}/.docker-compose-gcloud-override.yml
 [ -f $dockerComposeGcloudsOverride ] || cat <<EOF > $dockerComposeGcloudsOverride
 x-gcloud-adc-environment: &gcloud-adc-environment
   GOOGLE_APPLICATION_CREDENTIALS: /run/gcloud/application_default_credentials.json

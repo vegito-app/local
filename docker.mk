@@ -1,7 +1,7 @@
-export VEGITO_DOCKER_PUBLIC_IMAGES_VERSION ?= v0.0.44
+export VEGITO_DOCKER_PUBLIC_IMAGES_VERSION ?= v0.0.45
 
 # Google Cloud Registry (GCR) configuration
-GOOGLE_CLOUD_DOCKER_REGISTRY ?= $(GOOGLE_CLOUD_REGION)-docker.pkg.devs
+GOOGLE_CLOUD_DOCKER_REGISTRY ?= $(GOOGLE_CLOUD_REGION)-docker.pkg.dev
 GOOGLE_CLOUD_PROJECT_DOCKER_REGISTRY ?= $(GOOGLE_CLOUD_DOCKER_REGISTRY)/$(GOOGLE_CLOUD_PROJECT_ID)
 
 vegito-docker-gcr-login: gcloud-auth-docker
@@ -179,65 +179,40 @@ endif
 
 VEGITO_DOCKER_BUILDKITD_ARM64_CONFIG ?= $(LOCAL_DIR)/buildkitd-arm64.toml
 
+export VEGITO_DOCKER_BUILDX_NATIVE_DNS ?= 172.16.0.1
+
+export VEGITO_DOCKER_REGISTRIES ?= lab
+
+vegito-docker-login:
+	@docker-registry-login
+.PHONY: vegito-docker-login
+
 vegito-docker-buildx-setup:
-	@echo "🔨  Creating buildx context $(VEGITO_DOCKER_BUILDX_NAME)"
-ifeq ($(VEGITO_DOCKER_BUILDX_ARM_ENABLE_BUILDER),true)
-	@docker buildx inspect $(VEGITO_DOCKER_BUILDX_NAME) >/dev/null 2>&1 || { \
-	  docker context use default && \
-	  docker buildx create \
-	    --name $(VEGITO_DOCKER_BUILDX_NAME) \
-	    --driver docker-container \
-	    --use \
-	    --platform linux/amd64 \
-	    $(VEGITO_DOCKER_BUILDX_CREATE_DRIVER_OPTS:%=--driver-opt "%"); \
-	}
-	@$(MAKE) vegito-docker-context-arm
-	@docker buildx inspect $(VEGITO_DOCKER_BUILDX_NAME) | grep $(VEGITO_DOCKER_BUILDX_ARM_BUILDER_NAME) >/dev/null 2>&1 || \
-	  docker buildx create \
-		--buildkitd-config $(VEGITO_DOCKER_BUILDKITD_ARM64_CONFIG) \
-	    --append \
-	    --name $(VEGITO_DOCKER_BUILDX_NAME) \
-	    --platform linux/arm64 \
-	    $(VEGITO_DOCKER_BUILDX_ARM_BUILDER_NAME)
-else
-	@docker buildx inspect $(VEGITO_DOCKER_BUILDX_NAME) >/dev/null 2>&1 || { \
-	  docker context use default && \
-	  docker buildx create \
-	    --name $(VEGITO_DOCKER_BUILDX_NAME) \
-	    --driver docker-container \
-		--driver-opt memory=8g \
-		--buildkitd-config $(VEGITO_DOCKER_BUILDKITD_ARM64_CONFIG) \
-	    --use \
-	    --platform linux/arm64 \
-	    --platform linux/amd64 \
-	    $(VEGITO_DOCKER_BUILDX_CREATE_DRIVER_OPTS:%=--driver-opt "%"); \
-	}
-	@docker run --privileged --rm tonistiigi/binfmt --install all
-endif
-	@docker buildx inspect $(VEGITO_DOCKER_BUILDX_NAME) --bootstrap
-	@$(MAKE) vegito-docker-buildx-configure-dns
+	@docker-buildx-setup
 .PHONY: vegito-docker-buildx-setup
 
 vegito-docker-buildx-rm:
-	@echo "🔨  Removing buildx context $(VEGITO_DOCKER_BUILDX_NAME)"
-	@-$(DOCKER) buildx rm $(VEGITO_DOCKER_BUILDX_NAME)
+	@docker-buildx-rm
 .PHONY: vegito-docker-buildx-rm
 
+vegito-docker-buildx-status:
+	@docker-buildx-status
+.PHONY: vegito-docker-buildx-status
+
 vegito-docker-buildx-clean:
-	@echo "🧹 Cleaning up Docker Buildx cache..."
-	@$(DOCKER) buildx prune --all --force
+	@docker-buildx-clean --all --force
 .PHONY: vegito-docker-buildx-clean
 
-vegito-docker-buildx-cache-clean: 
-	@echo "🧹 Cleaning up Docker Buildx cache..."
-	@bash -c '\
-	  for i in $$(find . -name "vegito-docker-buildx-cache" -type d) ; do \
-	    echo $$i ; \
-	    echo Removing $$(du -sh $$i) ; \
-		rm -rf $$i ; \
-	  done \
-	'
-.PHONY: vegito-docker-buildx-cache-clean
+vegito-docker-buildx-cache-status:
+	@docker-buildx-cache-status
+.PHONY: vegito-docker-buildx-cache-status
+
+docker-buildx-cache-clean:
+	@docker-buildx-cache-clean --force
+.PHONY: docker-buildx-cache-clean
+
+vegito-docker-tags-md-ci: local-release-docker-build-tags-list-ci-md
+.PHONY: vegito-docker-tags-md-ci
 
 # Force the local Docker gateway DNS for the native BuildKit daemon.
 # This avoids inheriting the LAN DHCP DNS, which cannot resolve Vegito registries.

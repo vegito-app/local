@@ -27,8 +27,8 @@ LOCAL_DOCKER_BUILDX_BAKE_IMAGES ?= \
   stripe \
   trivy
 
-export LOCAL_ANDROID_STUDIO_IMAGE ?= ${LOCAL_DOCKER_PUBLIC_IMAGES_BASE_NAME}:android-studio-v1.43.0
-export LOCAL_ANDROID_APPIUM_IMAGE ?= ${LOCAL_DOCKER_PUBLIC_IMAGES_BASE_NAME}:android-appium-v1.43.0
+export LOCAL_ANDROID_STUDIO_IMAGE ?= ${LOCAL_DOCKER_PUBLIC_IMAGES_BASE_NAME}:android-studio-v1.44.0
+export LOCAL_ANDROID_APPIUM_IMAGE ?= ${LOCAL_DOCKER_PUBLIC_IMAGES_BASE_NAME}:android-appium-v1.44.0
 
 LOCAL_DOCKER_BUILDX_BAKE ?= \
   VEGITO_EXAMPLE_APPLICATION_MOBILE_BUILDER_CONTEXT=docker-image://$(LOCAL_ANDROID_STUDIO_IMAGE) \
@@ -53,6 +53,7 @@ LOCAL_DOCKER_COMPOSE ?= docker compose \
   -f $(LOCAL_TRIVY_DIR)/docker-compose.yml \
   -f $(LOCAL_DIR)/.docker-compose-services-override.yml \
   -f $(LOCAL_DIR)/.docker-compose-networks-override.yml \
+  -f $(LOCAL_DIR)/.docker-compose-gcloud-override.yml \
   -f $(LOCAL_DIR)/.docker-compose-hardware-override.yml \
   -f $(LOCAL_DIR)/.docker-compose-docker-override.yml
 
@@ -210,11 +211,11 @@ test-local: example-application-tests-robot-all
 	@echo "End-to-end tests completed successfully."
 .PHONY: test-local
 
-docker-tags-md-ci: local-release-docker-build-tags-list-ci-md
-.PHONY: docker-tags-md-ci
-
-docker-login: vegito-docker-login
+docker-login: vegito-docker-registry-login
 .PHONY: docker-login
 
 docker-buildx-setup: vegito-docker-buildx-setup
 .PHONY: docker-buildx-setup
+
+docker-tags-md-ci: local-release-docker-build-tags-list-ci-md
+.PHONY: docker-tags-md-ci
