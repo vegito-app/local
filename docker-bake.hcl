@@ -49,11 +49,6 @@ variable "DEBIAN_VERSION_CODENAME" {
   default = "trixie"
 }
 
-variable "VEGITO_DOCKER_PUBLIC_IMAGES_VERSION" {
-  description = "git@github.com:vegito-app/docker repository based images default version"
-  default     = "latest"
-}
-
 variable "VEGITO_DOCKER_PRIVATE_REGISTRY" {
   default = "registry-private.vegito.app"
 }
@@ -78,12 +73,13 @@ variable "VEGITO_DOCKER_PUBLIC_IMAGES_BASE_NAME" {
   default = "${VEGITO_DOCKER_PUBLIC_REPOSITORY}/vegito-docker"
 }
 
-variable "VEGITO_DOCKER_DEBIAN_CONTEXT" {
-  default = "docker-image://${VEGITO_DOCKER_PUBLIC_IMAGES_BASE_NAME}:trixie-debian-${VEGITO_DOCKER_PUBLIC_IMAGES_VERSION}"
+variable "VEGITO_DOCKER_PUBLIC_IMAGES_VERSION" {
+  description = "git@github.com:vegito-app/docker repository based images default version"
+  default     = "latest"
 }
 
-variable "VEGITO_DOCKER_DEBIAN_PROJECT_CONTEXT" {
-  default = "docker-image://${VEGITO_DOCKER_PUBLIC_IMAGES_BASE_NAME}:trixie-debian-project-docker-terraform-${VEGITO_DOCKER_PUBLIC_IMAGES_VERSION}"
+variable "VEGITO_DOCKER_DEBIAN_CONTEXT" {
+  default = "docker-image://${VEGITO_DOCKER_PUBLIC_IMAGES_BASE_NAME}:trixie-debian-${VEGITO_DOCKER_PUBLIC_IMAGES_VERSION}"
 }
 
 variable "VEGITO_DOCKER_DEBIAN_PROJECT_GOLANG_CONTEXT" {

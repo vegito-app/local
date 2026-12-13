@@ -113,19 +113,16 @@ images: vegito-docker-images-multi-registry-release
 images-groups-build: vegito-docker-images
 .PHONY: images-groups-build
 
-# Allow a CI environment variable to override this value if a shorten build is more suitable.
-LOCAL_IMAGES_CI_RELEASE_TARGETS ?= vegito-docker-images-multi-registry-release-ci
-
 # CI: build and push all images in parallel.
 # Fastest path; requires runners with enough CPU, RAM and disk I/O.
-images-ci: $(LOCAL_IMAGES_CI_RELEASE_TARGETS)
+images-ci: vegito-docker-images-ci
 .PHONY: images-ci
 
 # CI: build and push images in smaller groups.
 # Safer on constrained runners; slower than the full parallel path.
 images-groups-build-ci:  \
 docker-login \
-vegito-docker-images-ci
+vegito-docker-buildx-images-ci
 .PHONY: images-groups-build-ci
 
 images-pull: \
@@ -211,11 +208,11 @@ test-local: example-application-tests-robot-all
 	@echo "End-to-end tests completed successfully."
 .PHONY: test-local
 
-docker-login: vegito-docker-registry-login
+docker-login: vegito-docker-login
 .PHONY: docker-login
 
 docker-buildx-setup: vegito-docker-buildx-setup
 .PHONY: docker-buildx-setup
 
-docker-tags-md-ci: local-release-docker-build-tags-list-ci-md
+docker-tags-md-ci: local-release-docker-buildx-tags-list-ci-md
 .PHONY: docker-tags-md-ci

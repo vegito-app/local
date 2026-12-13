@@ -8,7 +8,7 @@ x-kvm-gpu-nvidia: &kvm-gpu-nvidia
 
   group_add:
     - "${KVM_GID:?Missing KVM_GID}"
-    - "${RENDER_GID:?Missing RENDER_GID}"
+    # - "${RENDER_GID:?Missing RENDER_GID}"
     - "${VIDEO_GID:?Missing VIDEO_GID}"
 
   devices:
