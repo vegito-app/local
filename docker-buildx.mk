@@ -102,33 +102,26 @@ $(VEGITO_DOCKER_BUILDX_BAKE_TARGETS_BUILD_GROUPS:%=%-docker-images-ci): vegito-d
 	@$(VEGITO_DOCKER_BUILDX_BAKE) --push $(@:%-docker-images-ci=%-ci)
 .PHONY: $(VEGITO_DOCKER_BUILDX_BAKE_TARGETS_BUILD_GROUPS:%=%-docker-images-ci)
 
-vegito-docker-buildx-images-multi-registry-release-ci: $(VEGITO_DOCKER_REGISTRIES:%=vegito-docker-buildx-%-images-release-ci)
-	@echo "✅ CI Built and pushed images to all registries successfully."
-.PHONY: vegito-docker-buildx-images-multi-registry-release-ci
-
-vegito-docker-buildx-images-gcr-release-ci: vegito-docker-buildx-images-release-ci
-.PHONY: vegito-docker-gcr-images-ci
-
 # This is used to build a specific group of Docker Bake targets.
 # The value can be set to any of the groups named with '*-release' suffix, defined in the docker-bake.hcl file.
 # For example, if you have a group called "vegito-app-release", you can set this variable to "vegito-app".
 LOCAL_DOCKER_BUILDX_RELEASE_IMAGES_GROUPS ?= vegito-app
 
-vegito-docker-buildx-images-release: $(LOCAL_DOCKER_BUILDX_RELEASE_IMAGES_GROUPS:%=vegito-docker-buildx-images-%-release)
+vegito-docker-buildx-images-release: $(LOCAL_DOCKER_BUILDX_RELEASE_IMAGES_GROUPS:%=vegito-docker-buildx-%-images-release)
 .PHONY: vegito-docker-buildx-images-release
 
-$(LOCAL_DOCKER_BUILDX_RELEASE_IMAGES_GROUPS:%=vegito-docker-buildx-images-%-release):
-	@$(LOCAL_DOCKER_BUILDX_BAKE) --print $(@:vegito-docker-buildx-images-%=%)
-	@$(LOCAL_DOCKER_BUILDX_BAKE) --load $(@:vegito-docker-buildx-images-%=%)
-.PHONY: $(LOCAL_DOCKER_BUILDX_RELEASE_IMAGES_GROUPS:%=vegito-docker-buildx-images-%-release)
+$(LOCAL_DOCKER_BUILDX_RELEASE_IMAGES_GROUPS:%=vegito-docker-buildx-%-images-release):
+	@$(LOCAL_DOCKER_BUILDX_BAKE) --print $(@:vegito-docker-buildx-%-images=%)
+	@$(LOCAL_DOCKER_BUILDX_BAKE) --load $(@:vegito-docker-buildx-%-images=%)
+.PHONY: $(LOCAL_DOCKER_BUILDX_RELEASE_IMAGES_GROUPS:%=vegito-docker-buildx-%-images-release)
 
-vegito-docker-buildx-images-release-ci: $(LOCAL_DOCKER_BUILDX_RELEASE_IMAGES_GROUPS:%=vegito-docker-buildx-images-%-release-ci)
+vegito-docker-buildx-images-release-ci: $(VEGITO_DOCKER_REGISTRIES:%=vegito-docker-buildx-%-images-release-ci)
 .PHONY: vegito-docker-buildx-images-release-ci
 
-$(LOCAL_DOCKER_BUILDX_RELEASE_IMAGES_GROUPS:%=vegito-docker-buildx-images-%-release-ci):
-	@$(LOCAL_DOCKER_BUILDX_BAKE) --print $(@:vegito-docker-buildx-images-%=%)
-	@$(LOCAL_DOCKER_BUILDX_BAKE) --push $(@:vegito-docker-buildx-images-%=%)
-.PHONY: $(LOCAL_DOCKER_BUILDX_RELEASE_IMAGES_GROUPS:%=vegito-docker-buildx-images-%-release-ci)
+$(VEGITO_DOCKER_REGISTRIES:%=vegito-docker-buildx-%-images-release-ci):
+	@$(LOCAL_DOCKER_BUILDX_BAKE) --print $(@:vegito-docker-buildx-%-images-ci=%-ci)
+	@$(LOCAL_DOCKER_BUILDX_BAKE) --push $(@:vegito-docker-buildx-%-images-ci=%-ci)
+.PHONY: $(VEGITO_DOCKER_REGISTRIES:%=vegito-docker-buildx-%-images-release-ci)
 
 VEGITO_DOCKER_BUILDX_BUILD_GROUPS ?= \
 	release \
@@ -157,23 +150,18 @@ $(VEGITO_DOCKER_BUILDX_BAKE_TARGETS_BUILD_GROUPS:%=%-docker-buildx-group-tags-li
 .PHONY: $(VEGITO_DOCKER_BUILDX_BAKE_TARGETS_BUILD_GROUPS:%=%-docker-buildx-group-tags-list-ci)
 
 
+
 vegito-docker-buildx-tags-list-ci-md:
-	@echo "### 🐳 Docker Images Built (excluding latest):"
+	@echo "### 🐳 Docker Release Image Tags (excluding latest):"
 	@set -e; \
 	for group in $(VEGITO_DOCKER_BUILDX_BAKE_TARGETS_BUILD_GROUPS); do \
 	  echo "#### Group: '$$group'"; \
 	  json="$$( $(VEGITO_DOCKER_BUILDX_BAKE) --print "$$group-ci" )" || exit 1; \
-	  printf '%s\n' "$$json" | jq -r '\
-	    [.target[] | .tags[]? | select(endswith(":latest") | not)] \
-	    | unique \
-	    | if length == 0 then \
-	        "_no versioned tags_" \
-	      else \
-	        .[] | "- " + . \
-	      end'; \
+	  printf '%s\n' "$$json" | jq -r '[.target[] | .tags[]? | select(endswith("latest") | not)] | unique | if length == 0 then "_no versioned tags_" else .[] | "- " + . end'; \
 	  echo ""; \
 	done
 .PHONY: vegito-docker-buildx-tags-list-ci-md
+
 
 
 DOCKER ?= docker

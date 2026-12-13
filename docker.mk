@@ -14,25 +14,24 @@ vegito-docker-gcr-login: gcloud-auth-docker
 -include $(LOCAL_DIR)/docker-io.mk
 -include $(LOCAL_DIR)/docker-buildx.mk
 
-# Docker Buildx configuration
-
 export VEGITO_DOCKER_REGISTRIES ?= lab
 
-# Registry authentication
+vegito-docker-images-multi-registry-release-ci: vegito-docker-buildx-images-multi-registry-release-ci
+	@echo "✅ CI Built and pushed images to all registries successfully."
+.PHONY: vegito-docker-images-multi-registry-release-ci
+
+vegito-docker-images-gcr-release-ci: vegito-docker-buildx-images-release-ci
+.PHONY: vegito-docker-gcr-images-ci
 
 vegito-docker-login:
 	@docker-registry-login
 .PHONY: vegito-docker-login
 
-vegito-docker-images-multi-registry-release: $(VEGITO_DOCKER_REGISTRIES:%=vegito-docker-%-images-release)
-	@echo "✅ DevBuilt local images tagged for all registries successfully. No push performed."
-.PHONY: vegito-docker-images-multi-registry-release
-
 vegito-docker-gcr-images-release: vegito-docker-images-release
 .PHONY: vegito-docker-gcr-images-release
 
 # Allow a CI environment variable to override this value if a shorten build is more suitable.
-LOCAL_IMAGES_CI_RELEASE_TARGETS ?= vegito-docker-buildx-images-multi-registry-release-ciÒ
+LOCAL_IMAGES_CI_RELEASE_TARGETS ?= vegito-docker-images-multi-registry-release-ci
 
 # Build all images (CI)
 # In this variant, images are built and pushed to the remote registry.
@@ -54,3 +53,4 @@ vegito-docker-clean-all:
 
 vegito-docker-tags-md-ci: local-release-docker-buildx-tags-list-ci-md
 .PHONY: vegito-docker-tags-md-ci
+
