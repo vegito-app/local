@@ -196,6 +196,31 @@ services:
     image: ${LOCAL_DOCKER_PUBLIC_IMAGES_BASE_NAME}:nestor-latest
 EOF
 
+dockerGcloudName=${VEGITO_LOCAL_DOCKER_GCLOUD_NAME:-dev}
+dockerComposeGcloudsOverride=${WORKING_DIR:-${PWD}}/.docker-compose-networks-override.yml
+[ -f $dockerComposeGcloudsOverride ] || cat <<EOF > $dockerComposeGcloudsOverride
+x-gcloud-adc-environment: &gcloud-adc-environment
+  GOOGLE_APPLICATION_CREDENTIALS: /run/gcloud/application_default_credentials.json
+
+x-gcloud-adc: &gcloud-adc
+  environment:
+    <<: *gcloud-adc-environment
+  volumes:
+    - gcloud-adc:/run/gcloud:ro
+
+services:
+  dev:
+    <<: *gcloud-adc
+  example-application-backend:
+    <<: *gcloud-adc
+
+  firebase-emulators:
+    <<: *gcloud-adc
+
+volumes:
+  gcloud-adc:
+EOF
+
 dockerNetworkName=${VEGITO_LOCAL_DOCKER_NETWORK_NAME:-dev}
 dockerComposeNetworksOverride=${WORKING_DIR:-${PWD}}/.docker-compose-networks-override.yml
 [ -f $dockerComposeNetworksOverride ] || cat <<EOF > $dockerComposeNetworksOverride
