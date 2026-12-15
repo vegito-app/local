@@ -6,6 +6,8 @@ export VEGITO_DOCKER_BUILDX_ARM_BUILDER_NAME ?= \
 export VEGITO_DOCKER_BUILDKITD_ARM64_CONFIG ?= \
 	$(LOCAL_DIR)/buildkitd-arm64.toml
 
+export VEGITO_DOCKER_BUILDX_ARM_BUILDER_ENDPOINT ?= tcp://arm-builder:2375
+
 # Docker contexts
 
 vegito-docker-buildx-context-arm:
@@ -183,9 +185,3 @@ vegito-docker-buildx-images-release-ci:
 	@$(VEGITO_DOCKER_BUILDX_BAKE) --print $(VEGITO_DOCKER_IMAGES_RELEASE_TARGET)-ci
 	@$(VEGITO_DOCKER_BUILDX_BAKE) --push $(VEGITO_DOCKER_IMAGES_RELEASE_TARGET)-ci
 .PHONY: vegito-docker-buildx-images-release-ci
-
-export VEGITO_DOCKER_BUILDX_NAME                 ?= vegito-project-builder
-export VEGITO_DOCKER_BUILDX_ARM_BUILDER_NAME     ?= $(VEGITO_DOCKER_BUILDX_NAME)-arm
-export VEGITO_DOCKER_BUILDX_ARM_BUILDER_ENDPOINT ?= tcp://arm-builder:2375
-
-

@@ -85,7 +85,7 @@ variable "VEGITO_DOCKER_DEBIAN_CONTEXT" {
 variable "VEGITO_DOCKER_DEBIAN_PROJECT_GOLANG_CONTEXT" {
   default = "docker-image://${VEGITO_DOCKER_PUBLIC_IMAGES_BASE_NAME}:trixie-debian-vault-project-golang-docker-${VEGITO_DOCKER_VERSION}"
 }
-registry-public.vegito.app/vegito-app/vegito-docker:trixie-debian-project-golang-docker-v0.0.56
+
 variable "VEGITO_DOCKER_ALPINE_RUST_CONTEXT" {
   default = "docker-image://${VEGITO_DOCKER_HUB_IMAGES_BASE_NAME}/rust-alpine:${VEGITO_DOCKER_VERSION}"
 }

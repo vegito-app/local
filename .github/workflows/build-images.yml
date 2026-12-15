@@ -58,12 +58,34 @@ jobs:
     name: Build and Push Images for ${{ inputs.environment }} 🧱
     runs-on: self-hosted
     environment: ${{ inputs.environment }}
+
     env:
       VEGITO_PROJECT_NAME: local-${{ inputs.environment }}-${{ github.ref_name }}-${{ github.run_id }}
       VEGITO_PROJECT_USER: gha-${{ github.run_id }}-${{ inputs.environment }}
       VERSION: ${{ inputs.version }}
       GOOGLE_CLOUD_PROJECT_ID: ${{ vars.GOOGLE_CLOUD_PROJECT_ID }}
       INFRA_ENV: ${{ inputs.environment }}
+
+      # Docker registries
+      VEGITO_DOCKER_REGISTRIES: ${{ vars.VEGITO_DOCKER_REGISTRIES }}
+      VEGITO_DOCKER_PUBLIC_REPOSITORY: ${{ vars.VEGITO_DOCKER_PUBLIC_REPOSITORY }}
+      VEGITO_DOCKER_PRIVATE_REPOSITORY: ${{ vars.VEGITO_DOCKER_PRIVATE_REPOSITORY }}
+      VEGITO_DOCKER_CACHE_REPOSITORY: ${{ vars.VEGITO_DOCKER_CACHE_REPOSITORY }}
+      VEGITO_DOCKER_HUB_REPOSITORY: ${{ vars.VEGITO_DOCKER_HUB_REPOSITORY }}
+
+      # Buildx infrastructure
+      VEGITO_DOCKER_BUILDX_NAME: ${{ vars.VEGITO_DOCKER_BUILDX_NAME || 'vegito-project-builder' }}
+      VEGITO_DOCKER_BUILDX_NATIVE_NODE: ${{ vars.VEGITO_DOCKER_BUILDX_NATIVE_NODE }}
+      VEGITO_DOCKER_BUILDX_ARM_NODE: ${{ vars.VEGITO_DOCKER_BUILDX_ARM_NODE }}
+      VEGITO_DOCKER_BUILDX_ARM_BUILDER_NAME: ${{ vars.VEGITO_DOCKER_BUILDX_ARM_BUILDER_NAME }}
+      VEGITO_DOCKER_BUILDX_ARM_ENABLE_BUILDER: ${{ vars.VEGITO_DOCKER_BUILDX_ARM_ENABLE_BUILDER || 'false' }}
+      VEGITO_DOCKER_BUILDX_ARM_BUILDER_ENDPOINT: ${{ vars.VEGITO_DOCKER_BUILDX_ARM_BUILDER_ENDPOINT }}
+      VEGITO_DOCKER_BUILDX_NATIVE_DNS: ${{ vars.VEGITO_DOCKER_BUILDX_NATIVE_DNS }}
+
+      # Build configuration
+      USE_REGISTRY_CACHE: ${{ inputs.use_registry_cache }}
+      LOCAL_RELEASE_IMAGES_TARGETS: ${{ inputs.images_release_targets }}
+      LOCAL_DOCKER_BUILDX_RELEASE_IMAGES_GROUPS: ${{ inputs.images_release_groups }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -132,9 +154,6 @@ jobs:
         env: 
           VEGITO_DOCKERHUB_PAT: ${{ secrets.VEGITO_DOCKERHUB_PAT }}
           VEGITO_DOCKERHUB_USERNAME: ${{ secrets.VEGITO_DOCKERHUB_USERNAME }}
-          VEGITO_DOCKER_BUILDX_ARM_ENABLE_BUILDER: ${{ vars.VEGITO_DOCKER_BUILDX_ARM_ENABLE_BUILDER }}
-          VEGITO_DOCKER_REGISTRIES: ${{ vars.VEGITO_DOCKER_REGISTRIES }}
-          VEGITO_DOCKER_BUILDX_ARM_BUILDER_ENDPOINT: ${{ vars.VEGITO_DOCKER_BUILDX_ARM_BUILDER_ENDPOINT }}
         run: |
           set -euo pipefail
 
