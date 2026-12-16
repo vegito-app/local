@@ -2,6 +2,28 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [1.45.0](https://github.com/vegito-app/local/compare/v1.44.0...v1.45.0) (2026-12-16)
+
+
+### Features
+
+* **ci:** publish Docker release documentation artifact ([8616109](https://github.com/vegito-app/local/commit/8616109947fea6f355d62f21b6ee571bdce99120))
+* **docker:** ajouter le fichier AGENTS.md et mettre à jour les cibles Docker dans le Makefile et docker.mk ([f693a17](https://github.com/vegito-app/local/commit/f693a1777051ebf23b6477896fd4ac4734106ffc))
+* **docker:** generate Bake dependency graphs in release documentation ([ccc0014](https://github.com/vegito-app/local/commit/ccc00147a05652abfb87eea1c573a0881a601f85))
+* **docker:** mettre à jour les cibles Docker et ajouter des fichiers de configuration pour Buildx ([e181fdd](https://github.com/vegito-app/local/commit/e181fdd29586e33f3b1dc7826bbf62e6d23b870a))
+* **dotenv.sh:** ajouter la configuration des services gcloud et des volumes associés ([9e8b6bd](https://github.com/vegito-app/local/commit/9e8b6bd6af9aff4870e44f8da2280ae01e9c1c1c))
+
+
+### Bug Fixes
+
+* **ci:** consolidate Docker documentation from artifact or GCS ([1d6f117](https://github.com/vegito-app/local/commit/1d6f1171cce6a089ef2a0eec3c8b9ad625aa627b))
+* **ci:** share Android signing paths across image build and Bake documentation ([bfeffef](https://github.com/vegito-app/local/commit/bfeffefb3b12c59bcc56c002088a80a47f33f3a8))
+* **dependencies:** mettre à jour les versions des dépendances dans go.mod ([0a8711a](https://github.com/vegito-app/local/commit/0a8711adc00e2290f86c21e4c225cd87a552703f))
+* **docker:** corriger la configuration DNS en supprimant le suffixe de masque de sous-réseau ([6e2ccea](https://github.com/vegito-app/local/commit/6e2ccea7a3530b6b37b600fd41f230d6d99886a9))
+* **docker:** mettre à jour la version des images Docker à v0.0.56 et ajuster les variables d'environnement pour la construction ([2f3d814](https://github.com/vegito-app/local/commit/2f3d814d450b43dddcc7b1c29afda3b0fc66c86a))
+* **docker:** mettre à jour les références de version des images Docker pour utiliser VEGITO_DOCKER_VERSION ([99ef2b8](https://github.com/vegito-app/local/commit/99ef2b8c741047d0e950eea556f64ede81ae2d54))
+* **trivy:** mettre à jour la version de Trivy à 0.77.0 et corriger une erreur de variable dans docker-compose ([3ec9d20](https://github.com/vegito-app/local/commit/3ec9d202268b9c1ef3a6cd7c720d8fc16b4e1b02))
+
 ## [1.44.0](https://github.com/vegito-app/local/compare/v1.43.0...v1.44.0) (2026-12-12)
 
 
