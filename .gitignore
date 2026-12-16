@@ -25,3 +25,4 @@ gitleaks-report.json
 build-metadata.json
 firebase-export-*
 docker-tags.md
+/docker-graphs/
