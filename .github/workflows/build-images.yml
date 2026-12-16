@@ -82,6 +82,8 @@ jobs:
       VEGITO_DOCKER_BUILDX_ARM_BUILDER_ENDPOINT: ${{ vars.VEGITO_DOCKER_BUILDX_ARM_BUILDER_ENDPOINT }}
       VEGITO_DOCKER_BUILDX_NATIVE_DNS: ${{ vars.VEGITO_DOCKER_BUILDX_NATIVE_DNS }}
 
+      VEGITO_DOCKER_GRAPHS_PUBLIC: ${{ vars.VEGITO_DOCKER_GRAPHS_PUBLIC || 'false' }}
+
       # Build configuration
       USE_REGISTRY_CACHE: ${{ inputs.use_registry_cache }}
       LOCAL_RELEASE_IMAGES_TARGETS: ${{ inputs.images_release_targets }}
@@ -182,13 +184,26 @@ jobs:
             echo "::warning::failed to upload images-build.log"
           fi
 
-      - name: Generate docker image tag list for ${{ inputs.environment }}
+      - name: Generate Docker release documentation
         id: docker_tags
         run: |
-          make docker-tags-md-ci > docker-tags.md
-          if ! gcloud storage cp docker-tags.md gs://${VEGITO_RELEASE_BUCKET}/${{ inputs.version }}/docker-tags.md; then
+          set -euo pipefail
+
+          make --no-print-directory docker-tags-md-ci > docker-tags.md
+
+          if ! gcloud storage cp \
+              docker-tags.md \
+              "gs://${VEGITO_RELEASE_BUCKET}/${VERSION}/docker-tags.md"; then
             echo "::warning::failed to upload docker-tags.md"
           fi
+
+      - name: Upload Docker release documentation
+        uses: actions/upload-artifact@v4
+        with:
+          name: docker-release-documentation-${{ inputs.environment }}
+          path: docker-tags.md
+          if-no-files-found: error
+          retention-days: 7
 
       - name: Cleanup Sensitive Files
         env:          
@@ -198,7 +213,7 @@ jobs:
           # Suppression sécurisée des fichiers sensibles
           shred -u ${{ env.LOCAL_ANDROID_RELEASE_KEYSTORE_BASE64_PATH }}* || true
 
-      - name: Generate metadata.json and QR code
+      - name: Generate build metadata
         run: |
           set -euo pipefail
 
@@ -207,11 +222,13 @@ jobs:
           BUILD_LOG="https://storage.googleapis.com/${VEGITO_RELEASE_BUCKET}/${VERSION}/images-build.log"
           DOCKER_TAGS="https://storage.googleapis.com/${VEGITO_RELEASE_BUCKET}/${VERSION}/docker-tags.md"
 
-          cat <<EOF > build-metadata.json
-          {
-            "buildImagesLog": "${BUILD_LOG}",
-            "dockerTags": "${DOCKER_TAGS}"
-          }
-          EOF
+          jq -n \
+            --arg buildImagesLog "$BUILD_LOG" \
+            --arg dockerTags "$DOCKER_TAGS" \
+            '{
+              buildImagesLog: $buildImagesLog,
+              dockerTags: $dockerTags
+            }' > build-metadata.json
 
-          gcloud storage cp build-metadata.json ${BASE}/build-metadata.json
+          gcloud storage cp build-metadata.json \
+            "${BASE}/build-metadata.json"
