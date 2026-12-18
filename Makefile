@@ -27,6 +27,10 @@ LOCAL_DOCKER_BUILDX_BAKE_IMAGES ?= \
   stripe \
   trivy
 
+# Keep manual Android builds in the shared Docker namespace.
+export VEGITO_ANDROID_PUBLIC_IMAGES_BASE_NAME ?= $(VEGITO_DOCKER_PUBLIC_REPOSITORY)/vegito-docker
+export VEGITO_ANDROID_TAG_PREFIX ?= android-
+
 export LOCAL_ANDROID_STUDIO_IMAGE ?= ${LOCAL_DOCKER_PUBLIC_IMAGES_BASE_NAME}:android-studio-v1.44.0
 export LOCAL_ANDROID_APPIUM_IMAGE ?= ${LOCAL_DOCKER_PUBLIC_IMAGES_BASE_NAME}:android-appium-v1.44.0
 
