@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [1.46.0](https://github.com/vegito-app/local/compare/v1.45.1...v1.46.0) (2026-12-20)
+
+
+### Features
+
+* **docker:** utiliser  docker-helpers.mk pour la gestion des helpers Docker et améliorer la configuration de Buildx ([facb5da](https://github.com/vegito-app/local/commit/facb5da6112006f5090899d09b3e369cb74b10be))
+
 ### [1.45.1](https://github.com/vegito-app/local/compare/v1.45.0...v1.45.1) (2026-12-20)
 
 
