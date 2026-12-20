@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.45.1](https://github.com/vegito-app/local/compare/v1.45.0...v1.45.1) (2026-12-20)
+
+
+### Bug Fixes
+
+* **android:** preserve prefixed tags for manual subtree builds ([03702f9](https://github.com/vegito-app/local/commit/03702f93c463eca0a496c8517e8e8e47f21e153c))
+* **emulator:** mettre à jour le contexte du constructeur de l'émulateur Android avec la version dynamique ([32155e6](https://github.com/vegito-app/local/commit/32155e66747a46bb72f1a30ad489b616e767a3fb))
+
 ## [1.45.0](https://github.com/vegito-app/local/compare/v1.44.0...v1.45.0) (2026-12-16)
 
 
