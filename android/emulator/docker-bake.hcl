@@ -51,7 +51,7 @@ variable "LOCAL_ANDROID_EMULATOR_IMAGE_VERSION" {
 }
 
 variable "LOCAL_ANDROID_EMULATOR_BUILDER_CONTEXT" {
-  default = "docker-image://${VEGITO_DOCKER_PUBLIC_IMAGES_BASE_NAME}:trixie-debian-desktop-x-latest"
+  default = "docker-image://${VEGITO_DOCKER_PUBLIC_IMAGES_BASE_NAME}:trixie-debian-desktop-x-${VEGITO_DOCKER_VERSION}"
 }
 
 group "local-android-emulator-ci" {
