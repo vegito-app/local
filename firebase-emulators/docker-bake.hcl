@@ -47,7 +47,7 @@ group "local-firebase-emulators-ci" {
 
 target "local-firebase-emulators-version-ci" {
   contexts = {
-    debian    = VEGITO_DOCKER_DEBIAN_CONTEXT
+    debian    = VEGITO_DOCKER_DEBIAN_JAVA_CONTEXT
     local_dev = "target:local-project-builder-latest-ci"
   }
   context = "${LOCAL_DIR}/firebase-emulators"
@@ -78,7 +78,7 @@ target "local-firebase-emulators-version-ci" {
 
 target "local-firebase-emulators-latest-ci" {
   contexts = {
-    debian    = VEGITO_DOCKER_DEBIAN_CONTEXT
+    debian    = VEGITO_DOCKER_DEBIAN_JAVA_CONTEXT
     local_dev = "target:local-project-builder-latest-ci"
   }
   context = "${LOCAL_DIR}/firebase-emulators"
@@ -112,7 +112,7 @@ target "local-firebase-emulators-latest-ci" {
 
 target "local-firebase-emulators" {
   contexts = {
-    debian    = VEGITO_DOCKER_DEBIAN_CONTEXT
+    debian    = VEGITO_DOCKER_DEBIAN_JAVA_CONTEXT
     local_dev = "target:local-project-builder"
   }
   context = "${LOCAL_DIR}/firebase-emulators"

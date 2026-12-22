@@ -1,4 +1,4 @@
-export VEGITO_DOCKER_VERSION ?= v0.0.56
+export VEGITO_DOCKER_VERSION ?= v0.0.61
 
 # Google Cloud Registry (GCR) configuration
 GOOGLE_CLOUD_DOCKER_REGISTRY ?= $(GOOGLE_CLOUD_REGION)-docker.pkg.dev

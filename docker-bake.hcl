@@ -82,6 +82,10 @@ variable "VEGITO_DOCKER_DEBIAN_CONTEXT" {
   default = "docker-image://${VEGITO_DOCKER_PUBLIC_IMAGES_BASE_NAME}:trixie-debian-${VEGITO_DOCKER_VERSION}"
 }
 
+variable "VEGITO_DOCKER_DEBIAN_JAVA_CONTEXT" {
+  default = "docker-image://${VEGITO_DOCKER_PRIVATE_REPOSITORY}/vegito-docker:trixie-debian-java-${VEGITO_DOCKER_VERSION}"
+}
+
 variable "VEGITO_DOCKER_DEBIAN_PROJECT_GOLANG_CONTEXT" {
   default = "docker-image://${VEGITO_DOCKER_PUBLIC_IMAGES_BASE_NAME}:trixie-debian-vault-project-golang-docker-${VEGITO_DOCKER_VERSION}"
 }
