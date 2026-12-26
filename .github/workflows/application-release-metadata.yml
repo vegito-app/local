@@ -126,7 +126,8 @@ jobs:
             && ! gcloud storage ls "gs://${BUCKET}/${PREFIX}/${VERSION}/docker-tags.md" >/dev/null 2>&1 \
             && ! gcloud storage ls "gs://${BUCKET}/${PREFIX}/${VERSION}/build-metadata.json" >/dev/null 2>&1 \
             && ! gcloud storage ls "gs://${BUCKET}/${PREFIX}/${VERSION}/tests-metadata.json" >/dev/null 2>&1 \
-            && ! gcloud storage ls "gs://${BUCKET}/${PREFIX}/${VERSION}/security-metadata.json" >/dev/null 2>&1; then
+            && ! gcloud storage ls "gs://${BUCKET}/${PREFIX}/${VERSION}/security-metadata.json" >/dev/null 2>&1 \
+            && ! gcloud storage ls "gs://${BUCKET}/${PREFIX}/${VERSION}/security/*/security-metadata.json" >/dev/null 2>&1; then
             echo "_No metadata found for this environment._" >> RELEASE_BODY.md
             exit 0
           fi
@@ -224,6 +225,19 @@ jobs:
             echo "**Security Scan Report:**" >> RELEASE_BODY.md
             echo "- 🔒 Security Report: $security_report" >> RELEASE_BODY.md
           fi
+
+          # Matrix scans publish independent metadata to avoid overwriting reports.
+          while IFS= read -r uri; do
+            [ -n "$uri" ] || continue
+            report=$(gcloud storage cat "$uri")
+            url=$(jq -r '.securityReport // empty' <<< "$report")
+            image=$(jq -r '.image // empty' <<< "$report")
+            platform=$(jq -r '.platform // empty' <<< "$report")
+            if [ -n "$url" ]; then
+              printf '\n- Security report (%s, %s): %s\n' "$image" "$platform" "$url" >> RELEASE_BODY.md
+            fi
+          done < <(gcloud storage ls "gs://${BUCKET}/${PREFIX}/${VERSION}/security/*/security-metadata.json" 2>/dev/null || true)
+
 
       - name: Show Release Body preview
         run: |
