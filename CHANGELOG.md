@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.46.2](https://github.com/vegito-app/local/compare/v1.46.1...v1.46.2) (2026-12-26)
+
+
+### Bug Fixes
+
+* **ci:** stream Trivy reports across remote Docker daemon without bind mounts ([dd017c9](https://github.com/vegito-app/local/commit/dd017c9e8b5cc0e60c6e6fb8febcc728ba2ed3d8))
+
 ### [1.46.1](https://github.com/vegito-app/local/compare/v1.46.0...v1.46.1) (2026-12-23)
 
 ## [1.46.0](https://github.com/vegito-app/local/compare/v1.45.1...v1.46.0) (2026-12-20)
