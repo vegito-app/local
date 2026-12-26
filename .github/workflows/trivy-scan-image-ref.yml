@@ -35,6 +35,9 @@ on:
         description: Optional unique report identifier for matrix scans
         type: string
         default: ""
+      trivy_image:
+        type: string
+        default: aquasec/trivy:0.58.2
       registry:
         description: Optional registry hostname for explicit authentication
         type: string
@@ -74,7 +77,7 @@ jobs:
       PREFIX: ${{ inputs.release_bucket_prefix }}
       TARGET_ENV: ${{ inputs.environment }}
       BUCKET_MAP: ${{ inputs.env_bucket_map }}
-      TRIVY_IMAGE: aquasec/trivy:0.69.3
+      TRIVY_IMAGE: ${{ inputs.trivy_image }}
 
     steps:
       - name: Checkout repository
@@ -101,46 +104,41 @@ jobs:
           ' <<< "$BUCKET_MAP")
           test -n "$bucket"
           dir=$(mktemp -d "$RUNNER_TEMP/trivy.XXXXXXXX")
-          mkdir -p "$dir/auth" "$dir/report"
+          mkdir -p "$dir/report"
           echo "dir=$dir" >> "$GITHUB_OUTPUT"
           echo "bucket=$bucket" >> "$GITHUB_OUTPUT"
-
-      - name: Authenticate to image registry
-        if: inputs.registry != ''
-        shell: bash
-        env:
-          REGISTRY: ${{ inputs.registry }}
-          USERNAME: ${{ secrets.TRIVY_REGISTRY_USERNAME }}
-          PASSWORD: ${{ secrets.TRIVY_REGISTRY_PASSWORD }}
-          SCAN_DIR: ${{ steps.prepare.outputs.dir }}
-        run: |
-          set -euo pipefail
-          : "${USERNAME:?Missing registry username}"
-          : "${PASSWORD:?Missing registry password}"
-          printf '%s' "$PASSWORD" | docker --config "$SCAN_DIR/auth" login "$REGISTRY" -u "$USERNAME" --password-stdin
 
       - name: Scan remote OCI image
         shell: bash
         env:
           SCAN_DIR: ${{ steps.prepare.outputs.dir }}
+          REGISTRY: ${{ inputs.registry }}
+          TRIVY_USERNAME: ${{ secrets.TRIVY_REGISTRY_USERNAME }}
+          TRIVY_PASSWORD: ${{ secrets.TRIVY_REGISTRY_PASSWORD }}
         run: |
           set -euo pipefail
-          # Each job owns its cache and credentials; no Docker socket in Trivy.
+          auth=()
+          if [[ -n "$REGISTRY" ]]; then
+            [[ "$IMAGE" == "$REGISTRY/"* ]]
+            : "${TRIVY_USERNAME:?Missing registry username}"
+            : "${TRIVY_PASSWORD:?Missing registry password}"
+            auth=(-e TRIVY_USERNAME -e TRIVY_PASSWORD)
+          fi
           cache="vegito-trivy-$(printf '%s' "$RUNNER_NAME" | sha256sum | cut -c1-16)"
           docker volume create "$cache" >/dev/null
-          docker run --rm \
+          # Stream reports through stdout: runner and Docker daemon may have
+          # different filesystems. No Docker socket or host bind mounts.
+          docker run --rm "${auth[@]}" \
             -v "$cache:/root/.cache/trivy" \
-            -v "$SCAN_DIR/auth:/root/.docker:ro" \
-            -v "$SCAN_DIR/report:/report" \
             "$TRIVY_IMAGE" image \
             --image-src remote --platform "$PLATFORM" \
             --scanners vuln --severity "$SEVERITY" \
             --timeout "$SCAN_TIMEOUT" --parallel "$SCAN_PARALLEL" \
-            --format json --output /report/trivy.json --exit-code 0 "$IMAGE"
-          docker run --rm \
-            -v "$SCAN_DIR/report:/report" \
-            "$TRIVY_IMAGE" convert --format template \
-            --template '@/contrib/html.tpl' --output /report/trivy-report.html /report/trivy.json
+            --format json --exit-code 0 "$IMAGE" > "$SCAN_DIR/report/trivy.json"
+          docker run --rm -i --entrypoint /bin/sh "$TRIVY_IMAGE" -c '
+            cat > /tmp/trivy.json
+            trivy convert --format template --template "@/contrib/html.tpl" /tmp/trivy.json
+          ' < "$SCAN_DIR/report/trivy.json" > "$SCAN_DIR/report/trivy-report.html"
 
       - name: Publish reports and security metadata
         if: steps.prepare.outcome == 'success' && !cancelled()
@@ -182,5 +180,4 @@ jobs:
         env:
           SCAN_DIR: ${{ steps.prepare.outputs.dir }}
         run: |
-          docker run --rm -v "$SCAN_DIR/report:/report" --entrypoint /bin/sh "$TRIVY_IMAGE" -c 'rm -f /report/trivy.json /report/trivy-report.html' || true
           rm -rf -- "$SCAN_DIR"
